@@ -27,13 +27,14 @@ func TestTemplateDistNames(t *testing.T) {
 	require.Len(t, names, 4)
 	require.Contains(t, names, "alpine")
 	require.Contains(t, names, "debian")
+	require.Contains(t, names, "devuan")
 	require.Contains(t, names, "openbsd")
 	require.Contains(t, names, "windows")
 	log.Printf("DistNames: %v\n", names)
 }
 
 func TestTemplateDistVersions(t *testing.T) {
-	names := []string{"alpine", "debian", "openbsd", "windows"}
+	names := []string{"alpine", "debian", "devuan", "openbsd", "windows"}
 	for _, name := range names {
 		versions, err := DistVersions(distRoot(t), name)
 		require.Nil(t, err)
