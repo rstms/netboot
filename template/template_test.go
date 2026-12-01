@@ -24,7 +24,7 @@ func distRoot(t *testing.T) string {
 func TestTemplateDistNames(t *testing.T) {
 	names, err := DistNames(distRoot(t))
 	require.Nil(t, err)
-	require.Len(t, names, 4)
+	require.Len(t, names, 5)
 	require.Contains(t, names, "alpine")
 	require.Contains(t, names, "debian")
 	require.Contains(t, names, "devuan")
@@ -42,9 +42,11 @@ func TestTemplateDistVersions(t *testing.T) {
 		case "debian":
 			require.Equal(t, []string{"bookworm", "trixie"}, versions)
 		case "openbsd":
-			require.Equal(t, []string{"7.7", "7.8", "7.9"}, versions)
+			require.Equal(t, []string{"7.8", "7.9", "8.0"}, versions)
 		case "alpine":
-			require.Equal(t, []string{"3.22.1", "3.23.4"}, versions)
+			require.Equal(t, []string{"3.23.6", "3.24.2"}, versions)
+		case "devuan":
+			require.Equal(t, []string{"daedalus", "excalibur"}, versions)
 		case "windows":
 			require.Equal(t, []string{"11"}, versions)
 		default:
@@ -52,4 +54,10 @@ func TestTemplateDistVersions(t *testing.T) {
 		}
 		log.Printf("os=%s versions=%v\n", name, versions)
 	}
+}
+
+func TestTemplateMap(t *testing.T) {
+	osmap := OSMap()
+	log.Printf("osmap: %s\n", FormatJSON(osmap))
+	require.NotZero(t, len(osmap))
 }

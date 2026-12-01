@@ -3,6 +3,7 @@ package template
 import (
 	"embed"
 	"io/fs"
+	"log"
 	"os"
 	"path/filepath"
 	"slices"
@@ -43,6 +44,15 @@ func DistNames(distRoot string) ([]string, error) {
 		}
 		names = append(names, name)
 	}
+	mapNames := []string{}
+	for key, _ := range OSMap() {
+		mapNames = append(mapNames, key)
+	}
+	slices.Sort(mapNames)
+	slices.Sort(names)
+	if !slices.Equal(mapNames, names) {
+		return nil, Fatalf("distnames mismatch: map=%v scan=%v", mapNames, names)
+	}
 	return names, nil
 }
 
@@ -63,6 +73,22 @@ func DistVersions(distRoot, distName string) ([]string, error) {
 	for _, path := range paths {
 		_, version := filepath.Split(path)
 		versions = append(versions, version)
+	}
+	slices.Sort(versions)
+	log.Printf("scanned versions: %s", FormatJSON(versions))
+	osmap := OSMap()
+	mapped, ok := osmap[strings.ToLower(distName)]
+	if !ok {
+		return nil, Fatalf("not in osmap: %s", distName)
+	}
+	mapVersions := []string{}
+	for _, v := range mapped {
+		mapVersions = append(mapVersions, v.Default)
+	}
+	slices.Sort(mapVersions)
+	log.Printf("mapped versions: %s", FormatJSON(mapVersions))
+	if !slices.Equal(versions, mapVersions) {
+		return nil, Fatalf("distversions mismatch: map=%v scan=%v", mapVersions, versions)
 	}
 	return versions, nil
 }
