@@ -362,6 +362,26 @@ func (c *HostCache) VersionHandlerTLS(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+func (c *HostCache) OSMapHandlerTLS(w http.ResponseWriter, r *http.Request) {
+	if !c.requireClientCert(w, r) {
+		return
+	}
+	response := message.NetbootOSMapResponse{
+		OSMap: []message.NetbootOSMap{},
+	}
+	for osName, versions := range template.OSMap() {
+		for _, version := range versions {
+			response.OSMap = append(response.OSMap, message.NetbootOSMap{
+				Name:    osName,
+				Arch:    version.Arch,
+				Default: version.Default,
+				Labels:  append([]string{}, version.Labels...),
+			})
+		}
+	}
+	c.respond(w, "OSMapResponse", response)
+}
+
 func (c *HostCache) UTCHandler(w http.ResponseWriter, r *http.Request) {
 	if !c.validateHttpRequest(w, r) {
 		return

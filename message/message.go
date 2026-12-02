@@ -58,3 +58,14 @@ type NetbootDistFilesResponse struct {
 	Message string   `json:"message"`
 	Files   []string `json:"files"`
 }
+
+type NetbootOSMap struct {
+	Name    string
+	Arch    string
+	Default string
+	Labels  []string
+}
+
+type NetbootOSMapResponse struct {
+	OSMap []NetbootOSMap
+}

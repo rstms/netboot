@@ -1,5 +1,5 @@
-openbsd 78,7.8 79,7.9 80,8.0
-debian 12,bookworm 13,trixie
-devuan 6,excalibur 5,daedalus
-alpine 3.23,3.23.6 3.24,3.24.2
-windows 11
+openbsd amd64 78,7.8 79,7.9 80,8.0
+debian amd64 12,bookworm 13,trixie
+devuan amd64 6,excalibur 5,daedalus
+alpine x86_64 3.23,3.23.6 3.24,3.24.2
+windows x64 11
