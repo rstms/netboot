@@ -63,6 +63,7 @@ type NetbootOSMap struct {
 	Name    string
 	Arch    string
 	Default string
+	Latest  bool
 	Labels  []string
 }
 
