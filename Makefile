@@ -85,8 +85,8 @@ sterile: clean
 	go clean -modcache
 	rm -f go.mod go.sum
 	rm -rf $(cache_dir)
-	rm -rf cmd/certs/*
-	touch cmd/certs/.placeholder
+	#rm -rf cmd/certs/*
+	#touch cmd/certs/.placeholder
 	@cd template && $(MAKE) sterile
 
 gen:

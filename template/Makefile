@@ -220,3 +220,5 @@ distclean: clean
 
 testo:
 	@for FILE in $(dist-files); do echo $$FILE; done
+
+sterile: clean

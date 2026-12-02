@@ -341,9 +341,10 @@ func CreateNetbootISO(dstImage, srcImage, efiImage string, rootFiles []string) e
 			Emulation: iso9660.NoEmulation,
 			BootFile:  elToritoBootFile,
 			BootTable: true,
-			LoadSize:  elToritoLoadSize,
 		}
+		entry.SetLoadSize(elToritoLoadSize)
 		elTorito.Entries = append(elTorito.Entries, &entry)
+
 	}
 
 	if efiImage != "" {
