@@ -9,7 +9,7 @@ windows = $(if $(SYSTEMROOT),1,)
 openbsd = $(if $(shell uname | grep -i openbsd),1,)
 linux = $(if $(shell uname | grep -i linux),1,)
 
-openbsd_versions = 7.7 7.8 7.9
+openbsd_versions = 7.8 7.9 8.0
 debian_versions = bookworm trixie
 devuan_versions = excalibur daedalus
 alpine_versions = 3.23.6 3.24.2
@@ -44,12 +44,6 @@ devuan-5-initrd = $(dist_root)/devuan/daedalus/amd64/initrd.gz
 devuan-6-kernel = $(dist_root)/devuan/excalibur/amd64/linux
 devuan-6-initrd = $(dist_root)/devuan/excalibur/amd64/initrd.gz
 
-openbsd-77-iso = $(dist_root)/pub/OpenBSD/7.7/amd64/cd77.iso
-openbsd-77-img = $(dist_root)/pub/OpenBSD/7.7/amd64/miniroot77.img
-
-openbsd-77-netboot-iso = ipxe/openbsd-7.7-amd64.iso.gz
-openbsd-77-netboot-img = ipxe/openbsd-7.7-amd64.img.gz
-
 openbsd-78-iso = $(dist_root)/pub/OpenBSD/7.8/amd64/cd78.iso
 openbsd-78-img = $(dist_root)/pub/OpenBSD/7.8/amd64/miniroot78.img
 
@@ -61,6 +55,12 @@ openbsd-79-img = $(dist_root)/pub/OpenBSD/7.9/amd64/miniroot79.img
 
 openbsd-79-netboot-iso = ipxe/openbsd-7.9-amd64.iso.gz
 openbsd-79-netboot-img = ipxe/openbsd-7.9-amd64.img.gz
+
+openbsd-80-iso = $(dist_root)/pub/OpenBSD/8.0/amd64/cd80.iso
+openbsd-80-img = $(dist_root)/pub/OpenBSD/8.0/amd64/miniroot80.img
+
+openbsd-80-netboot-iso = ipxe/openbsd-8.0-amd64.iso.gz
+openbsd-80-netboot-img = ipxe/openbsd-8.0-amd64.img.gz
 
 alpine-3236-kernel = $(dist_root)/alpine/3.23.6/x86_64/kernel
 alpine-3236-initrd = $(dist_root)/alpine/3.23.6/x86_64/initrd
@@ -75,22 +75,22 @@ windows-11-iso = $(dist_root)/windows/11/x64/Win11_25H2_English_x64_v2.iso
 curl_download = mkdir -p $(dir $(2)) && echo >>dist_init_files "$(1) $(2)" && curl -L $(1) --remote-time -o $(2) && test -s $(2)
 
 openbsd-dist-files = \
-	$(openbsd-77-iso) \
-	$(openbsd-77-img) \
 	$(openbsd-78-iso) \
 	$(openbsd-78-img) \
 	$(openbsd-79-iso) \
-	$(openbsd-79-img)
+	$(openbsd-79-img) \
+	$(openbsd-80-iso) \
+	$(openbsd-80-img)
 
 openbsd-netboot-iso-files = \
-	$(openbsd-77-netboot-iso) \
 	$(openbsd-78-netboot-iso) \
-	$(openbsd-79-netboot-iso)
+	$(openbsd-79-netboot-iso) \
+	$(openbsd-80-netboot-iso)
 
 openbsd-netboot-img-files = \
-	$(openbsd-77-netboot-img) \
 	$(openbsd-78-netboot-img) \
-	$(openbsd-79-netboot-img)
+	$(openbsd-79-netboot-img) \
+	$(openbsd-80-netboot-img)
 
 debian-dist-files = \
 	$(debian-12-kernel) $(debian-12-initrd) \
@@ -168,12 +168,6 @@ $(alpine-3242-modloop):
 certs/cacerts.tgz: $(ca_certs)
 	cd certs/debian && tar zcfv ../cacerts.tgz etc
 
-$(openbsd-77-netboot-iso): $(openbsd-77-iso) $(wildcard mkboot/*.openbsd) $(wildcard scripts/*)
-	$(call openbsd_exec,scripts/generate_openbsd_netboot 7.7 amd64 iso)
-
-$(openbsd-77-netboot-img): $(openbsd-77-img) $(wildcard mkboot/*.openbsd) $(wildcard scripts/*)
-	$(call openbsd_exec,scripts/generate_openbsd_netboot 7.7 amd64 img)
-
 $(openbsd-78-netboot-iso): $(openbsd-78-iso) $(wildcard mkboot/*.openbsd) $(wildcard scripts/*)
 	$(call openbsd_exec,scripts/generate_openbsd_netboot 7.8 amd64 iso)
 
@@ -185,6 +179,12 @@ $(openbsd-79-netboot-iso): $(openbsd-79-iso) $(wildcard mkboot/*.openbsd) $(wild
 
 $(openbsd-79-netboot-img): $(openbsd-79-img) $(wildcard mkboot/*.openbsd) $(wildcard scripts/*)
 	$(call openbsd_exec,scripts/generate_openbsd_netboot 7.9 amd64 img)
+
+$(openbsd-80-netboot-iso): $(openbsd-80-iso) $(wildcard mkboot/*.openbsd) $(wildcard scripts/*)
+	$(call openbsd_exec,scripts/generate_openbsd_netboot 8.0 amd64 iso)
+
+$(openbsd-80-netboot-img): $(openbsd-80-img) $(wildcard mkboot/*.openbsd) $(wildcard scripts/*)
+	$(call openbsd_exec,scripts/generate_openbsd_netboot 8.0 amd64 img)
 
 $(windows-11-iso):
 	mkdir -p $(dir $@)
@@ -215,7 +215,7 @@ clean:
 distclean: clean
 	rm -f $(ipxe-files)
 	rm -rf $(dist_root)
-	mkdir $(dist_root)
+	mkdir -p $(dist_root)
 	rm -f dist_init_files
 
 testo:

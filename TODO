@@ -1,1 +1,3 @@
 add command to add whitelist IP with lifetime option
+modify template makefile & scripts to autogenerate based on template/osmap
+fix make rules not correctly detecting out-of-date template/distfiles.go
