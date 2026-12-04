@@ -16,6 +16,8 @@ import (
 	"strings"
 )
 
+const Version = "1.4.2"
+
 const (
 	ISO_PAD_BYTES                = 1024
 	ISO_LOGICAL_BLOCK_SIZE       = 2048
@@ -28,14 +30,16 @@ func normalizePathname(pathname string) string {
 }
 
 func walkFS(fs filesystem.FileSystem, dir string) ([]string, error) {
+	fmt.Printf("walkFS: fs=%+v dir=%s\n", fs, dir)
+
 	entries, err := fs.ReadDir(dir)
 	if err != nil {
 		return []string{}, Fatal(err)
 	}
-	//fmt.Printf("walkFS: %s %v\n", dir, entries)
+	fmt.Printf("walkFS: %s %v\n", dir, entries)
 	files := []string{}
 	for _, entry := range entries {
-		//fmt.Printf("entry Name=%s isDir=%v %+v\n", entry.Name(), entry.IsDir(), entry)
+		fmt.Printf("entry Name=%s isDir=%v %+v\n", entry.Name(), entry.IsDir(), entry)
 		if entry.Name() == "NO NAME" {
 			continue
 		}
@@ -61,24 +65,24 @@ func walkFS(fs filesystem.FileSystem, dir string) ([]string, error) {
 }
 
 func openImageFS(imageFilename string) (filesystem.FileSystem, error) {
-	log.Printf("openImageFS(%s)\n", imageFilename)
+	//log.Printf("openImageFS(%s)\n", imageFilename)
 	disk, err := diskfs.Open(imageFilename)
 	if err != nil {
 		return nil, Fatal(err)
 	}
-	//log.Printf("opened disk: %+v\n", disk)
+	log.Printf("opened disk: %+v\n", disk)
 
 	fs, err := disk.GetFilesystem(0)
 	if err != nil {
 		return nil, Fatal(err)
 	}
-	//log.Printf("opened filesystem: %+v\n", fs)
+	log.Printf("opened filesystem: %+v\n", fs)
 
 	return fs, nil
 }
 
 func copyFileToImage(imageFS filesystem.FileSystem, dstPath string, srcPath string) error {
-	log.Printf("copyFileToImage(%s %s)\n", dstPath, srcPath)
+	//log.Printf("copyFileToImage(%s %s)\n", dstPath, srcPath)
 	dstPath = normalizePathname(dstPath)
 	ifp, err := os.Open(srcPath)
 	if err != nil {
@@ -94,13 +98,13 @@ func copyFileToImage(imageFS filesystem.FileSystem, dstPath string, srcPath stri
 	if err != nil {
 		return Fatal(err)
 	}
-	log.Printf("wrote %d bytes to %s\n", count, dstPath)
+	log.Printf("copyFileToImage: wrote %d bytes to %s\n", count, dstPath)
 	return nil
 }
 
 func copyFileFromImage(imageFS filesystem.FileSystem, dstPath string, srcPath string) error {
 	//srcPath = strings.TrimLeft(srcPath, "/")
-	log.Printf("copyFileFromImage(%s %s)\n", dstPath, srcPath)
+	//log.Printf("copyFileFromImage(%s %s)\n", dstPath, srcPath)
 	srcPath = normalizePathname(srcPath)
 	ifp, err := imageFS.OpenFile(srcPath, os.O_RDONLY)
 	if err != nil {
@@ -122,7 +126,7 @@ func copyFileFromImage(imageFS filesystem.FileSystem, dstPath string, srcPath st
 }
 
 func copyFileInterImage(dstFS filesystem.FileSystem, dstPath string, srcFS filesystem.FileSystem, srcPath string) error {
-	log.Printf("copyFileInterImage(%s %s)\n", dstPath, srcPath)
+	//log.Printf("copyFileInterImage(%s %s)\n", dstPath, srcPath)
 	srcPath = normalizePathname(srcPath)
 	dstPath = normalizePathname(dstPath)
 	if strings.HasSuffix(dstPath, "/") {
@@ -166,14 +170,18 @@ func ImageInfo(imageFile string) (string, int64, error) {
 
 func ListImageFiles(imageFilename string) ([]string, error) {
 
+	//log.Printf("ListImageFiles: imageFilename=%s\n", imageFilename)
+
 	fs, err := openImageFS(imageFilename)
 	if err != nil {
 		return []string{}, Fatal(err)
 	}
-	files, err := walkFS(fs, "/")
+
+	files, err := walkFS(fs, ".")
 	if err != nil {
 		return []string{}, Fatal(err)
 	}
+	//log.Printf("files: %s\n", FormatJSON(files))
 	return files, nil
 }
 
@@ -183,7 +191,7 @@ func fileSize(filename string) (int64, error) {
 		return 0, Fatal(err)
 	}
 	size := stat.Size()
-	log.Printf("%s size: %d\n", filename, size)
+	//log.Printf("%s size: %d\n", filename, size)
 	return size, nil
 }
 
@@ -244,7 +252,7 @@ func CreateNetbootISO(dstImage, srcImage, efiImage string, rootFiles []string) e
 		return Fatal(err)
 	}
 
-	//log.Printf("output ISO disk: %+v\n", isoDisk)
+	log.Printf("output ISO disk: %+v\n", isoDisk)
 
 	isoDisk.LogicalBlocksize = ISO_LOGICAL_BLOCK_SIZE
 	spec := disk.FilesystemSpec{
@@ -263,7 +271,7 @@ func CreateNetbootISO(dstImage, srcImage, efiImage string, rootFiles []string) e
 		}
 	}()
 
-	//log.Printf("output ISO filesystem: %+v\n", dstFS)
+	log.Printf("output ISO filesystem: %+v\n", dstFS)
 
 	isoFiles, err := ListImageFiles(srcImage)
 	if err != nil {
@@ -429,7 +437,7 @@ func createJolietISO(outFile, srcDir, volumeLabel string) error {
 	var stderr bytes.Buffer
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
-	log.Println(cmd)
+	log.Printf("createJolietISO: %s\n", cmd)
 	err := cmd.Run()
 	if err != nil {
 		return Fatal(err)

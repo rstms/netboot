@@ -4,6 +4,7 @@ package template
 
 import (
 	rstms "github.com/rstms/go-common"
+	"time"
 )
 
 type APIClient interface {
@@ -12,6 +13,8 @@ type APIClient interface {
 	Post(path string, request, response interface{}, headers *map[string]string) (string, error)
 	Put(path string, request, response interface{}, headers *map[string]string) (string, error)
 	Delete(path string, response interface{}) (string, error)
+	SetFlag(string, bool) error
+	StatusCode() (int, bool)
 }
 
 type CobraCommand interface {
@@ -41,8 +44,24 @@ func OptionStringSlice(cobraCmd CobraCommand, name, flag string, defaultValue []
 	rstms.OptionStringSlice(cobraCmd, name, flag, defaultValue, description)
 }
 
+func OptionStringMapString(cobraCmd CobraCommand, name, flag string, defaultValue map[string]string, description string) {
+	rstms.OptionStringMapString(cobraCmd, name, flag, defaultValue, description)
+}
+
 func OptionInt(cobraCmd CobraCommand, name, flag string, defaultValue int, description string) {
 	rstms.OptionInt(cobraCmd, name, flag, defaultValue, description)
+}
+
+func OptionFloat64(cobraCmd CobraCommand, name, flag string, defaultValue float64, description string) {
+	rstms.OptionFloat64(cobraCmd, name, flag, defaultValue, description)
+}
+
+func OptionTime(cobraCmd CobraCommand, name, flag string, defaultValue time.Time, description string) {
+	rstms.OptionTime(cobraCmd, name, flag, defaultValue, description)
+}
+
+func OptionDate(cobraCmd CobraCommand, name, flag string, defaultValue time.Time, description string) {
+	rstms.OptionDate(cobraCmd, name, flag, defaultValue, description)
 }
 
 func CobraAddCommand(cobraRootCmd, parentCmd, cobraCmd CobraCommand) {
@@ -79,6 +98,10 @@ func CheckErr(err error) {
 
 func FormatJSON(v any) string {
 	return rstms.FormatJSON(v)
+}
+
+func FormatCompactJSON(v any) string {
+	return rstms.FormatCompactJSON(v)
 }
 
 func ConfigString(header bool) string {
@@ -181,12 +204,44 @@ func ViperGetStringMapString(key string) map[string]string {
 	return rstms.ViperGetStringMapString(key)
 }
 
+func ViperGetStringMap(key string) map[string]any {
+	return rstms.ViperGetStringMap(key)
+}
+
 func ViperGetInt(key string) int {
 	return rstms.ViperGetInt(key)
 }
 
+func ViperGetUint(key string) uint {
+	return rstms.ViperGetUint(key)
+}
+
+func ViperGetInt32(key string) int32 {
+	return rstms.ViperGetInt32(key)
+}
+
+func ViperGetUint32(key string) uint32 {
+	return rstms.ViperGetUint32(key)
+}
+
 func ViperGetInt64(key string) int64 {
 	return rstms.ViperGetInt64(key)
+}
+
+func ViperGetUint64(key string) uint64 {
+	return rstms.ViperGetUint64(key)
+}
+
+func ViperGetFloat64(key string) float64 {
+	return rstms.ViperGetFloat64(key)
+}
+
+func ViperGetTime(key string) time.Time {
+	return rstms.ViperGetTime(key)
+}
+
+func ViperGetDate(key string) time.Time {
+	return rstms.ViperGetDate(key)
 }
 
 func ViperSet(key string, value any) {

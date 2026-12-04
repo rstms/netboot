@@ -8,7 +8,13 @@ import (
 	"testing"
 )
 
+func initTestConfig(t *testing.T) {
+	configFile := filepath.Join("testdata", "config.yaml")
+	Init("netboot", Version, configFile)
+}
+
 func TestServerFatIsFat(t *testing.T) {
+	initTestConfig(t)
 	fatImage := filepath.Join("testdata", "src.img")
 	result, err := IsFAT(fatImage)
 	require.Nil(t, err)
@@ -20,6 +26,7 @@ func TestServerFatIsFat(t *testing.T) {
 }
 
 func TestServerFatReadPartitions(t *testing.T) {
+	initTestConfig(t)
 	partImage := filepath.Join("testdata", "partitioned.img")
 	partitions, err := ReadMBRPartitions(partImage)
 	require.Nil(t, err)
@@ -31,6 +38,7 @@ func TestServerFatReadPartitions(t *testing.T) {
 }
 
 func TestServerInjectBootFiles(t *testing.T) {
+	initTestConfig(t)
 	srcImage := filepath.Join("testdata", "partitioned.img")
 	testImage := filepath.Join("testdata", "injected.img")
 	err := exec.Command("cp", srcImage, testImage).Run()

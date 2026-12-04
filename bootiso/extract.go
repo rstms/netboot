@@ -15,7 +15,7 @@ func Extract(isoImage, targetDir string) error {
 	if err != nil {
 		return Fatal(err)
 	}
-	files, err := walkFS(fs, "/")
+	files, err := walkFS(fs, ".")
 	if err != nil {
 		return Fatal(err)
 	}

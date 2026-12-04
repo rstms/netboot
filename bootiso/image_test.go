@@ -3,7 +3,6 @@ package bootiso
 import (
 	"github.com/rstms/netboot/files"
 	"github.com/rstms/netboot/template"
-	"github.com/spf13/viper"
 	"github.com/stretchr/testify/require"
 	"log"
 	"os"
@@ -20,12 +19,30 @@ const NETBOOT_IPXE_EFI = "rstms-netboot.efi.gz"
 var imageFile string
 
 func initTestConfig(t *testing.T) {
-	viper.SetConfigFile("testdata/config.yaml")
-	err := viper.ReadInConfig()
+	configFile := filepath.Join("testdata", "config.yaml")
+	Init("netboot", Version, configFile)
+}
+
+func extractOpenBSDISO(t *testing.T) string {
+	sourceImage, err := filepath.Abs(filepath.Join("testdata", "openbsd.iso"))
 	require.Nil(t, err)
+	if IsFile(sourceImage) {
+		err = os.Remove(sourceImage)
+		require.Nil(t, err)
+	}
+	err = files.UnzipFileFromFS(sourceImage, path.Join("ipxe", "openbsd-8.0-amd64.iso.gz"), template.Ipxe)
+	require.Nil(t, err)
+	return sourceImage
+}
+
+func TestBootISOListFiles(t *testing.T) {
+	initTestConfig(t)
+	sourceImage := extractOpenBSDISO(t)
+	require.NotEmpty(t, sourceImage)
 }
 
 func TestCreateNetbootISO(t *testing.T) {
+	initTestConfig(t)
 
 	outputImage, err := filepath.Abs(filepath.Join("testdata", "output.iso"))
 	require.Nil(t, err)
@@ -67,6 +84,7 @@ func TestCreateNetbootISO(t *testing.T) {
 }
 
 func TestCreateOpenBSDISO(t *testing.T) {
+	initTestConfig(t)
 
 	outputImage, err := filepath.Abs(filepath.Join("testdata", "output.iso"))
 	require.Nil(t, err)
@@ -75,14 +93,17 @@ func TestCreateOpenBSDISO(t *testing.T) {
 		require.Nil(t, err)
 	}
 
-	sourceImage, err := filepath.Abs(filepath.Join("testdata", "openbsd.iso"))
-	require.Nil(t, err)
-	if IsFile(sourceImage) {
-		err = os.Remove(sourceImage)
+	sourceImage := extractOpenBSDISO(t)
+	/*
+		sourceImage, err := filepath.Abs(filepath.Join("testdata", "openbsd.iso"))
 		require.Nil(t, err)
-	}
-	err = files.UnzipFileFromFS(sourceImage, path.Join("ipxe", "openbsd-7.7-amd64.iso.gz"), template.Ipxe)
-	require.Nil(t, err)
+		if IsFile(sourceImage) {
+			err = os.Remove(sourceImage)
+			require.Nil(t, err)
+		}
+		err = files.UnzipFileFromFS(sourceImage, path.Join("ipxe", "openbsd-8.0-amd64.iso.gz"), template.Ipxe)
+		require.Nil(t, err)
+	*/
 
 	efiImage, err := filepath.Abs(filepath.Join("testdata", "BOOTX64.EFI"))
 	require.Nil(t, err)
@@ -118,6 +139,7 @@ func writeTestFile(t *testing.T, filename string) {
 }
 
 func TestCreateISO(t *testing.T) {
+	initTestConfig(t)
 	srcDir := filepath.Join("testdata", "isofiles")
 	if !IsDir(srcDir) {
 		err := os.Mkdir(srcDir, 0700)

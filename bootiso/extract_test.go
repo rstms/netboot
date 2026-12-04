@@ -19,7 +19,7 @@ func TestPatchExtract(t *testing.T) {
 	}
 	err := Extract(srcIso, dstDir)
 	require.Nil(t, err)
-	require.FileExists(t, dstDir)
+	require.DirExists(t, dstDir)
 	err = exec.Command("find", dstDir).Run()
 	require.Nil(t, err)
 }
