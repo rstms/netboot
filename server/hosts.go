@@ -953,7 +953,7 @@ func (c *HostCache) AddHostHandlerTLS(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if ! ViperGetBool("retain_temp_dir") {
+	if !ViperGetBool("retain_temp_dir") {
 		defer os.RemoveAll(tempDir)
 	}
 
