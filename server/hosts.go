@@ -953,7 +953,9 @@ func (c *HostCache) AddHostHandlerTLS(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	defer os.RemoveAll(tempDir)
+	if ! ViperGetBool("retain_temp_dir") {
+		defer os.RemoveAll(tempDir)
+	}
 
 	ipxeAutoexec := filepath.Join(c.ipxeDir, fmt.Sprintf("%s.ipxe", config.Address))
 
