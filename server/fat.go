@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 )
 
 func fatCmd(imageFile string, offset uint64, command string, args ...string) (string, error) {
@@ -213,7 +214,7 @@ func activePartitionOffset(fatImage string) (uint64, error) {
 }
 
 func InjectBootFiles(dstImage string, bootFiles []string) error {
-	log.Printf("injectBootFiles: %s %v\n", dstImage, bootFiles)
+	log.Printf("InjectBootFiles: %s %v\n", dstImage, bootFiles)
 	offset, err := activePartitionOffset(dstImage)
 	if err != nil {
 		return Fatal(err)
@@ -229,11 +230,30 @@ func InjectBootFiles(dstImage string, bootFiles []string) error {
 		}
 		if name != "" {
 			log.Printf("injectBootFile %s -> %s\n", injectPathname, name)
-			_, err := fatCmd(dstImage, offset, "mcopy", "-v", "-n", "-o", injectPathname, "::"+name)
+			if ViperGetBool("debug") {
+				err := logFileContent(injectPathname)
+				if err != nil {
+					return Fatal(err)
+				}
+			}
+			_, err = fatCmd(dstImage, offset, "mcopy", "-v", "-n", "-o", injectPathname, "::"+name)
 			if err != nil {
 				return Fatal(err)
 			}
 		}
 	}
+	return nil
+}
+
+func logFileContent(filename string) error {
+	log.Printf("--- BEGIN FILE %s CONTENT ---\n", filename)
+	data, err := os.ReadFile(filename)
+	if err != nil {
+		return Fatal(err)
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		log.Printf("%s\n", line)
+	}
+	log.Printf("--- END FILE %s CONTENT ---\n", filename)
 	return nil
 }
