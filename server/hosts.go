@@ -113,6 +113,8 @@ type HostCache struct {
 	isoMode              map[string]string
 	whitelistLifetime    int
 	maxDistUploadMB      int64
+	debug                bool
+	verbose              bool
 }
 
 func NewHostCache(dir string, httpPort, httpsPort int, proxyEnabled bool) (*HostCache, error) {
@@ -167,6 +169,8 @@ func NewHostCache(dir string, httpPort, httpsPort int, proxyEnabled bool) (*Host
 		isoMode:              make(map[string]string),
 		isoKeyLifetime:       ViperGetInt(prefix + "iso_key_lifetime"),
 		maxDistUploadMB:      ViperGetInt64(prefix + "max_dist_upload_mb"),
+		debug:                ViperGetBool("debug"),
+		verbose:              ViperGetBool("verbose"),
 	}
 	if !IsDir(c.ipxeDir) {
 		err := os.MkdirAll(c.ipxeDir, 0700)
@@ -219,7 +223,9 @@ func NewHostCache(dir string, httpPort, httpsPort int, proxyEnabled bool) (*Host
 // expand macros in file from Ipxe template writing to dstPath
 func (c *HostCache) expandIpxeFile(dstPathname, srcName, url, httpUrl string, config *message.NetbootConfig, version, arch, mirror string) error {
 
-	//log.Printf("expandIpxeFile(%s, %s, %s, <config>)\n", dstPathname, srcName, url)
+	if c.debug {
+		log.Printf("expandIpxeFile: dst=%s src=ipxe/%s url=%s httpUrl=%s\n", dstPathname, srcName, url, httpUrl)
+	}
 
 	src, err := template.Ipxe.Open(path.Join("ipxe", srcName))
 	if err != nil {
