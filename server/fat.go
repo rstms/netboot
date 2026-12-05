@@ -59,6 +59,9 @@ func CreateEFIImage(dstImage, efiBin, autoexec string) error {
 	if err != nil {
 		return Fatal(err)
 	}
+	if ViperGetBool("debug") {
+		logFileContent(autoexec)
+	}
 	_, err = fatCmd(dstImage, 0, "mcopy", autoexec, "::/autoexec.ipxe")
 	if err != nil {
 		return Fatal(err)
