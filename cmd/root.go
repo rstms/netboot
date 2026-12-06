@@ -38,7 +38,7 @@ import (
 )
 
 var rootCmd = &cobra.Command{
-	Version: "1.4.10",
+	Version: "1.4.11",
 	Use:     "netboot",
 	Short:   "netboot server ",
 	Long: `

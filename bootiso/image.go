@@ -16,7 +16,7 @@ import (
 	"strings"
 )
 
-const Version = "1.4.10"
+const Version = "1.4.11"
 
 const (
 	ISO_PAD_BYTES                = 1024
